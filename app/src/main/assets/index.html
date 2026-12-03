@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DeskBuddy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="day">
+
+<main id="views">
+
+  <!-- CLOCK -->
+  <section class="view active" id="v-clock">
+    <div class="clock-top">
+      <span class="chip" id="bat">--%</span>
+      <span class="chip" id="next-cd"></span>
+      <button class="chip btn" id="bedside-btn">Night mode</button>
+    </div>
+    <div class="clock-wrap">
+      <div class="flip" id="flip"></div>
+      <div class="secs"><span id="secs">00</span><span id="ampm"></span></div>
+    </div>
+    <div class="date" id="date"></div>
+    <div class="week" id="week"></div>
+    <p class="quote" id="quote"></p>
+    <div class="bed-hint">Tap anywhere to leave night mode</div>
+  </section>
+
+  <!-- FOCUS -->
+  <section class="view" id="v-focus">
+    <div class="focus-grid">
+      <div class="card pomo">
+        <div class="modes">
+          <button data-m="work" class="seg on">Focus</button>
+          <button data-m="short" class="seg">Short break</button>
+          <button data-m="long" class="seg">Long break</button>
+        </div>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 200 200" class="ring">
+            <circle cx="100" cy="100" r="88" class="ring-bg"/>
+            <circle cx="100" cy="100" r="88" class="ring-fg" id="ring-fg"/>
+          </svg>
+          <div class="ring-text"><div id="pomo-time">25:00</div><div id="pomo-sub">Session 1 of 4</div></div>
+        </div>
+        <div class="row center">
+          <button class="pill big" id="pomo-start">Start</button>
+          <button class="pill ghost" id="pomo-reset">Reset</button>
+        </div>
+        <div class="row center small">
+          <span>Focus</span><button class="mini" data-adj="work:-5">−</button><b id="len-work">25</b><button class="mini" data-adj="work:5">+</button>
+          <span>Break</span><button class="mini" data-adj="short:-1">−</button><b id="len-short">5</b><button class="mini" data-adj="short:1">+</button>
+        </div>
+        <p class="muted small center">Each finished focus session earns 20 coins for the tank.</p>
+      </div>
+
+      <div class="card">
+        <h2>To-do</h2>
+        <form class="row" id="todo-form"><input id="todo-in" placeholder="Add a task" maxlength="80"><button class="pill">Add</button></form>
+        <ul class="list" id="todo-list"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Countdowns</h2>
+        <form class="row wrap" id="cd-form"><input id="cd-name" placeholder="Exam, trip…" maxlength="40"><input id="cd-date" type="date"><button class="pill">Add</button></form>
+        <ul class="list" id="cd-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TANK -->
+  <section class="view" id="v-tank">
+    <canvas id="tank"></canvas>
+    <div class="tank-bar">
+      <select id="habitat">
+        <option value="ocean">Ocean</option>
+        <option value="space">Space</option>
+        <option value="forest">Terrarium</option>
+        <option value="cat">Cat room</option>
+      </select>
+      <span class="chip coins"><i class="coin"></i><b class="coin-n">0</b></span>
+      <span class="flex"></span>
+      <button class="chip btn" id="tank-edit">Move decor</button>
+      <button class="chip btn" id="tank-pets">Pets</button>
+      <button class="chip btn accent" id="tank-shop">Shop</button>
+    </div>
+    <div class="tank-hint" id="tank-hint">Tap anywhere to drop food</div>
+    <div class="sheet" id="sheet"><div class="sheet-in"><div class="sheet-head"><h2 id="sheet-title"></h2><button class="mini" id="sheet-x">✕</button></div><div id="sheet-body"></div></div></div>
+  </section>
+
+  <!-- GAME -->
+  <section class="view" id="v-game">
+    <canvas id="game"></canvas>
+    <div class="game-hud"><span class="chip" id="g-score">0</span><span class="chip" id="g-time">60s</span><span class="chip coins"><i class="coin"></i><b class="coin-n">0</b></span></div>
+    <div class="game-menu" id="g-menu">
+      <h1>Deep Hook</h1>
+      <p>Touch and hold to drop the hook, let go to reel in.<br>Rare fish pay more. Jellyfish sting and cost 5 seconds. Boots are just boots.</p>
+      <p id="g-last" class="muted"></p>
+      <button class="pill big" id="g-start">Play</button>
+    </div>
+  </section>
+
+  <!-- CONTROLLER -->
+  <section class="view" id="v-pad">
+    <div class="pad-top">
+      <span class="dot" id="pc-dot"></span>
+      <input id="pc-ip" placeholder="PC address from helper" inputmode="decimal">
+      <input id="pc-pin" placeholder="PIN" inputmode="numeric" maxlength="4" class="pin">
+      <button class="pill" id="pc-go">Connect</button>
+    </div>
+    <div class="pad-tabs">
+      <button class="seg on" data-p="game">Game</button>
+      <button class="seg" data-p="track">Trackpad</button>
+      <button class="seg" data-p="media">Media</button>
+      <button class="seg" data-p="slides">Slides</button>
+      <button class="seg" data-p="macro">Macros</button>
+    </div>
+
+    <div class="pane on" id="p-game">
+      <div class="stick-zone" id="stick-zone"><div class="stick-base"><div class="stick-knob" id="stick-knob"></div></div><span class="zone-label">Move (WASD)</span></div>
+      <div class="mid-col">
+        <div class="row center"><button class="k sm" data-k="esc">Esc</button><button class="k sm" data-k="tab">Tab</button><button class="k sm toggle" id="tilt-btn">Tilt</button></div>
+        <div class="row center"><button class="k sm" data-k="1">1</button><button class="k sm" data-k="2">2</button><button class="k sm" data-k="3">3</button><button class="k sm" data-k="4">4</button></div>
+        <div class="row center"><button class="k sm" data-k="i">Zoom +</button><button class="k sm" data-k="o">Zoom −</button><button class="k sm" data-k="slash">Chat</button></div>
+        <label class="sens">Look speed <input type="range" id="sens" min="1" max="10" value="5"></label>
+      </div>
+      <div class="right-col">
+        <div class="look" id="look"><span class="zone-label">Drag to look</span></div>
+        <div class="btn-grid">
+          <button class="k" data-k="e">E</button>
+          <button class="k" data-k="f">F</button>
+          <button class="k" data-k="r">R</button>
+          <button class="k" data-k="q">Q</button>
+          <button class="k hold" data-k="shift">Shift</button>
+          <button class="k" data-b="left">Click</button>
+          <button class="k jump" data-k="space">Jump</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" id="p-track">
+      <div class="trackpad" id="trackpad"><span class="zone-label">1 finger move · tap click · 2 fingers scroll · 2-finger tap right click</span></div>
+      <div class="row"><button class="k grow" data-b="left">Left</button><button class="k grow" data-b="right">Right</button></div>
+      <form class="row" id="type-form"><input id="type-in" placeholder="Type to send to PC"><button class="pill">Send</button></form>
+      <div class="row wrap"><button class="k sm" data-k="enter">Enter</button><button class="k sm" data-k="backspace">⌫</button><button class="k sm" data-k="tab">Tab</button><button class="k sm" data-k="esc">Esc</button><button class="k sm" data-k="left">←</button><button class="k sm" data-k="up">↑</button><button class="k sm" data-k="down">↓</button><button class="k sm" data-k="right">→</button></div>
+    </div>
+
+    <div class="pane" id="p-media">
+      <div class="media-grid">
+        <button class="k" data-k="prev">⏮ Prev</button>
+        <button class="k big" data-k="playpause">⏯ Play / Pause</button>
+        <button class="k" data-k="next">Next ⏭</button>
+        <button class="k" data-k="voldown">Vol −</button>
+        <button class="k" data-k="mute">Mute</button>
+        <button class="k" data-k="volup">Vol +</button>
+      </div>
+    </div>
+
+    <div class="pane" id="p-slides">
+      <div class="slides-grid">
+        <button class="k huge" data-k="left">◀ Back</button>
+        <button class="k huge" data-k="right">Next ▶</button>
+      </div>
+      <div class="row center"><button class="k sm" data-k="f5">Start (F5)</button><button class="k sm" data-combo="shift+f5">From here</button><button class="k sm" data-k="b">Blank</button><button class="k sm" data-k="esc">End</button></div>
+      <div class="talk-timer" id="talk-timer">00:00</div>
+      <div class="row center"><button class="pill ghost" id="talk-btn">Start talk timer</button></div>
+    </div>
+
+    <div class="pane" id="p-macro">
+      <div class="macro-grid" id="macro-grid"></div>
+      <div class="row center"><button class="pill ghost" id="macro-edit">Edit macros</button><button class="pill ghost" id="macro-add">Add</button></div>
+    </div>
+
+    <div class="pad-help" id="pad-help">
+      <b>Setup:</b> run <code>deskbuddy_helper.py</code> on your PC (same Wi-Fi). It prints an address and a 4-digit PIN; enter both above.
+    </div>
+  </section>
+
+</main>
+
+<nav id="nav">
+  <button data-v="clock" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Clock</span></button>
+  <button data-v="focus"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Focus</span></button>
+  <button data-v="tank"><svg viewBox="0 0 24 24"><path d="M3 12c3-5 9-5 13 0-4 5-10 5-13 0z"/><path d="M16 12l5-4v8z"/></svg><span>Tank</span></button>
+  <button data-v="game"><svg viewBox="0 0 24 24"><path d="M6 3v12a4 4 0 0 0 8 0v-2"/><path d="M14 13l-2 2"/></svg><span>Fishing</span></button>
+  <button data-v="pad"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/></svg><span>Controller</span></button>
+</nav>
+
+<div class="modal" id="modal"><div class="modal-in"><h3 id="m-title"></h3><div id="m-fields"></div><div class="row end"><button class="pill ghost" id="m-cancel">Cancel</button><button class="pill" id="m-ok">OK</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+<script src="clock.js"></script>
+<script src="tank.js"></script>
+<script src="game.js"></script>
+<script src="pad.js"></script>
+</body>
+</html>
